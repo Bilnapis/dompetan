@@ -19,16 +19,15 @@ export function useNoteSuggestions() {
         .select('note')
         .eq('user_id', user.id)
         .not('note', 'is', null)
-        .neq('note', '')
         .order('created_at', { ascending: false })
 
       if (error || !data) return
 
-      // Deduplicate and keep insertion order (most recent first)
+      // Deduplicate and filter empty strings client-side
       const seen = new Set<string>()
       const unique: string[] = []
-      for (const row of data) {
-        const n = (row.note as string).trim()
+      for (const row of data as { note: string | null }[]) {
+        const n = String(row.note ?? '').trim()
         if (n && !seen.has(n.toLowerCase())) {
           seen.add(n.toLowerCase())
           unique.push(n)
