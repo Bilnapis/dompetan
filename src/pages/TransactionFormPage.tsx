@@ -1,8 +1,9 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { ChevronLeft } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
+import { useNoteSuggestions } from "../hooks/useNoteSuggestions";
 import { CategoryPickerSheet } from "../components/ui/CategoryPickerSheet";
 import { AccountPickerSheet } from "../components/ui/AccountPickerSheet";
 import { NumpadSheet } from "../components/ui/NumpadSheet";
@@ -29,10 +30,14 @@ export function TransactionFormPage() {
   }, [settings, settingsLoading]);
 
   const { addTransaction, addTransfer, updateTransaction, deleteTransaction } =
-    useTransactions(monthRange ? {
-      startDate: monthRange.start,
-      endDate: monthRange.end,
-    } : undefined);
+    useTransactions(
+      monthRange
+        ? {
+            startDate: monthRange.start,
+            endDate: monthRange.end,
+          }
+        : undefined,
+    );
 
   const [type, setType] = useState<CategoryType | "transfer">("expense");
   const [amount, setAmount] = useState("");
@@ -47,6 +52,11 @@ export function TransactionFormPage() {
   const [showAccountPicker, setShowAccountPicker] = useState(false);
   const [showToAccountPicker, setShowToAccountPicker] = useState(false);
   const [showNumpad, setShowNumpad] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const noteWrapperRef = useRef<HTMLDivElement>(null);
+
+  const allNoteSuggestions = useNoteSuggestions();
 
   // Fetch categories based on selected type
   const { categories } = useCategories(type);
@@ -64,8 +74,11 @@ export function TransactionFormPage() {
       setAmount(state.calculatorResult);
       // Clear the state so it doesn't re-apply on re-render
       window.history.replaceState(
-        { ...window.history.state, usr: { ...state, calculatorResult: undefined } },
-        ""
+        {
+          ...window.history.state,
+          usr: { ...state, calculatorResult: undefined },
+        },
+        "",
       );
     }
   }, [location.state]);
@@ -81,6 +94,33 @@ export function TransactionFormPage() {
       setDate(toDateInputValue(editData.transaction_date));
     }
   }, [editData]);
+
+  // Close suggestions on outside click
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        noteWrapperRef.current &&
+        !noteWrapperRef.current.contains(e.target as Node)
+      ) {
+        setShowSuggestions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filteredSuggestions = useMemo(() => {
+    if (!note.trim()) return [];
+    const q = note.trim().toLowerCase();
+    return allNoteSuggestions
+      .filter((s) => s.toLowerCase().includes(q) && s.toLowerCase() !== q)
+      .slice(0, 5);
+  }, [note, allNoteSuggestions]);
+
+  // Reset highlight whenever suggestions list changes
+  useEffect(() => {
+    setHighlightedIndex(-1);
+  }, [filteredSuggestions]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,15 +269,72 @@ export function TransactionFormPage() {
             </div>
           </div>
 
-          {/* Note */}
-          <Input
-            type="text"
-            label="Catatan"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Misal: Makan siang..."
-            autoFocus={!editData}
-          />
+          {/* Note with autocomplete */}
+          <div className="relative" ref={noteWrapperRef}>
+            <Input
+              type="text"
+              label="Catatan"
+              value={note}
+              onChange={(e) => {
+                setNote(e.target.value);
+                setShowSuggestions(true);
+              }}
+              onFocus={() => setShowSuggestions(true)}
+              onKeyDown={(e) => {
+                if (!showSuggestions || filteredSuggestions.length === 0) {
+                  if (e.key === "Escape") setShowSuggestions(false);
+                  return;
+                }
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setHighlightedIndex((i) =>
+                    i < filteredSuggestions.length - 1 ? i + 1 : 0,
+                  );
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setHighlightedIndex((i) =>
+                    i > 0 ? i - 1 : filteredSuggestions.length - 1,
+                  );
+                } else if (e.key === "Enter" && highlightedIndex >= 0) {
+                  e.preventDefault();
+                  setNote(filteredSuggestions[highlightedIndex]);
+                  setShowSuggestions(false);
+                } else if (e.key === "Escape") {
+                  setShowSuggestions(false);
+                }
+              }}
+              placeholder="Misal: Makan siang..."
+              autoFocus={!editData}
+              autoComplete="off"
+            />
+            {showSuggestions && filteredSuggestions.length > 0 && (
+              <ul
+                className="absolute left-0 right-0 z-50 mt-1 rounded-xl border border-dark-700 bg-dark-800 shadow-xl overflow-hidden"
+                style={{ top: "100%" }}
+              >
+                {filteredSuggestions.map((s, i) => (
+                  <li key={i}>
+                    <button
+                      type="button"
+                      className={`w-full px-4 py-2.5 text-left text-sm transition-colors flex items-center gap-2 ${
+                        i === highlightedIndex
+                          ? "bg-dark-600 text-white"
+                          : "text-dark-100 hover:bg-dark-700"
+                      }`}
+                      onMouseEnter={() => setHighlightedIndex(i)}
+                      onMouseDown={(e) => {
+                        e.preventDefault(); // prevent input blur
+                        setNote(s);
+                        setShowSuggestions(false);
+                      }}
+                    >
+                      <span>{s}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           {/* Amount — tappable field that opens NumpadSheet */}
           <div className="w-full">
@@ -301,7 +398,9 @@ export function TransactionFormPage() {
           {/* Account / Dompet */}
           <div className="w-full">
             <label className="block text-sm font-medium text-dark-300 mb-1.5">
-              {type === "transfer" ? "Dari Pos Keuangan" : "Pos Keuangan / Dompet"}
+              {type === "transfer"
+                ? "Dari Pos Keuangan"
+                : "Pos Keuangan / Dompet"}
             </label>
             <button
               type="button"
@@ -309,9 +408,13 @@ export function TransactionFormPage() {
               className="w-full px-4 py-2.5 rounded-xl text-left bg-dark-800 border border-dark-700 transition-all duration-200 hover:border-dark-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 flex items-center gap-3"
             >
               {selectedAccount ? (
-                <span className="text-dark-100 text-sm">{selectedAccount.name}</span>
+                <span className="text-dark-100 text-sm">
+                  {selectedAccount.name}
+                </span>
               ) : (
-                <span className="text-dark-500 text-sm">Pilih pos keuangan</span>
+                <span className="text-dark-500 text-sm">
+                  Pilih pos keuangan
+                </span>
               )}
             </button>
           </div>
@@ -328,9 +431,13 @@ export function TransactionFormPage() {
                 className="w-full px-4 py-2.5 rounded-xl text-left bg-dark-800 border border-dark-700 transition-all duration-200 hover:border-dark-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 flex items-center gap-3"
               >
                 {selectedToAccount ? (
-                  <span className="text-dark-100 text-sm">{selectedToAccount.name}</span>
+                  <span className="text-dark-100 text-sm">
+                    {selectedToAccount.name}
+                  </span>
                 ) : (
-                  <span className="text-dark-500 text-sm">Pilih pos keuangan tujuan</span>
+                  <span className="text-dark-500 text-sm">
+                    Pilih pos keuangan tujuan
+                  </span>
                 )}
               </button>
             </div>
@@ -390,7 +497,9 @@ export function TransactionFormPage() {
         accounts={accounts}
         selectedId={accountId}
         onSelect={(id) => setAccountId(id)}
-        title={type === "transfer" ? "Dari Pos Keuangan" : "Pos Keuangan / Dompet"}
+        title={
+          type === "transfer" ? "Dari Pos Keuangan" : "Pos Keuangan / Dompet"
+        }
       />
       {type === "transfer" && (
         <AccountPickerSheet
@@ -411,7 +520,9 @@ export function TransactionFormPage() {
         onDone={() => setShowNumpad(false)}
         onOpenCalculator={() => {
           setShowNumpad(false);
-          navigate("/calculator", { state: { returnPath: "/transaction/form" } });
+          navigate("/calculator", {
+            state: { returnPath: "/transaction/form" },
+          });
         }}
       />
     </div>
