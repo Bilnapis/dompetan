@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { X, Pencil, Wallet } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { Account } from "../../types/database";

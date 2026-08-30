@@ -123,7 +123,7 @@ export function AccountsPage() {
 
       {/* Total Balance Card */}
       {!loading && localAccounts.length > 0 && (
-        <div className="glass rounded-2xl p-4 mb-5 flex items-center justify-between">
+        <div className="glass rounded-lg p-4 mb-5 flex items-center justify-between">
           <div>
             <p className="text-xs text-dark-400 mb-0.5">Total Saldo Keseluruhan</p>
             <p className={`text-xl font-bold ${totalBalance >= 0 ? 'text-primary-400' : 'text-expense'}`}>

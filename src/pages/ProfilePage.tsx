@@ -59,9 +59,9 @@ export function ProfilePage() {
       <div className="lg:grid lg:grid-cols-2 lg:gap-6">
 
       {/* User Info Card */}
-      <div className="glass rounded-2xl p-5 mb-4">
+      <div className="glass rounded-lg p-5 mb-4">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-xl font-bold">
+          <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center text-white text-xl font-bold">
             {user?.email?.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -83,7 +83,7 @@ export function ProfilePage() {
       </div>
 
       {/* Settings Card */}
-      <div className="glass rounded-2xl p-5 mb-4">
+      <div className="glass rounded-lg p-5 mb-4">
         <div className="flex items-center gap-3 mb-4">
           <div className="w-10 h-10 rounded-xl bg-primary-500/15 flex items-center justify-center">
             <SettingsIcon className="w-5 h-5 text-primary-400" />
@@ -140,7 +140,7 @@ export function ProfilePage() {
       {/* Categories Setting Card */}
       <div 
         onClick={() => navigate('/categories')}
-        className="glass rounded-2xl p-5 mb-4 flex items-center justify-between cursor-pointer hover:bg-dark-800/50 transition-colors"
+        className="glass rounded-lg p-5 mb-4 flex items-center justify-between cursor-pointer hover:bg-dark-800/50 transition-colors"
       >
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-expense/15 flex items-center justify-center">
@@ -156,7 +156,7 @@ export function ProfilePage() {
 
       {/* PWA Install */}
       {(isInstallable || isInstalled) && (
-        <div className="glass rounded-2xl p-5 mb-4">
+        <div className="glass rounded-lg p-5 mb-4">
           <div className="flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-xl bg-primary-500/15 flex items-center justify-center">
               <Download className="w-5 h-5 text-primary-400" />

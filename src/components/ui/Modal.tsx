@@ -51,7 +51,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
         className={`
           relative w-full ${sizeClasses[size]}
           bg-dark-800 border border-dark-700
-          rounded-t-2xl sm:rounded-2xl
+          rounded-t-2xl sm:rounded-lg
           shadow-2xl shadow-black/50
           animate-slide-up
           max-h-[calc(var(--vh,1vh)*100-80px)] overflow-y-auto

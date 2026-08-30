@@ -118,7 +118,7 @@ function DaySheet({
         {/* Header */}
         <div className="flex items-center gap-3 px-5 pt-2 pb-4 border-b border-dark-800">
           {/* Big day number */}
-          <div className="w-14 h-14 rounded-2xl bg-primary-500/15 border border-primary-500/25 flex items-center justify-center shrink-0">
+          <div className="w-14 h-14 rounded-lg bg-primary-500/15 border border-primary-500/25 flex items-center justify-center shrink-0">
             <span className="text-3xl font-bold text-dark-100 leading-none">
               {dayNum}
             </span>
@@ -333,7 +333,7 @@ export function CalendarView({
         </div>
 
         {/* Calendar Grid */}
-        <div className="glass rounded-2xl overflow-hidden shadow-xl shadow-black/10">
+        <div className="glass rounded-lg overflow-hidden shadow-xl shadow-black/10">
           {/* Day Headers */}
           <div className="grid grid-cols-7 border-b border-dark-700/40 bg-dark-950/30">
             {DAY_LABELS.map((day, i) => (

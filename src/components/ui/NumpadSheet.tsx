@@ -54,7 +54,7 @@ export function NumpadSheet({
   if (!isOpen) return null;
 
   const btnBase =
-    "flex items-center justify-center rounded-2xl text-l font-semibold transition-all duration-100 active:scale-95 select-none";
+    "flex items-center justify-center rounded-lg text-l font-semibold transition-all duration-100 active:scale-95 select-none";
 
   const numpadContent = (
     <>
@@ -105,7 +105,7 @@ export function NumpadSheet({
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center">
         <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] animate-fade-in" onClick={onDone} />
-        <div className="relative bg-dark-800 rounded-2xl shadow-2xl shadow-black/70 animate-fade-in w-full max-w-sm mx-4 border border-dark-700/60">
+        <div className="relative bg-dark-800 rounded-lg shadow-2xl shadow-black/70 animate-fade-in w-full max-w-sm mx-4 border border-dark-700/60">
           {/* Close button */}
           <button
             onClick={onDone}

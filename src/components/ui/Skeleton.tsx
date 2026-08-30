@@ -39,7 +39,7 @@ export function TransactionListSkeleton({ count = 4 }: { count?: number }) {
         <Skeleton className="h-3 w-24 rounded" />
         <Skeleton className="h-3 w-20 rounded" />
       </div>
-      <div className="glass rounded-2xl overflow-hidden divide-y divide-dark-700/50">
+      <div className="glass rounded-lg overflow-hidden divide-y divide-dark-700/50">
         {Array.from({ length: count }).map((_, i) => (
           <TransactionItemSkeleton key={i} />
         ))}
@@ -68,7 +68,7 @@ export function CategoryItemSkeleton() {
 /** Skeleton for the category list */
 export function CategoryListSkeleton({ count = 5 }: { count?: number }) {
   return (
-    <div className="glass rounded-2xl overflow-hidden divide-y divide-dark-700/50">
+    <div className="glass rounded-lg overflow-hidden divide-y divide-dark-700/50">
       {Array.from({ length: count }).map((_, i) => (
         <CategoryItemSkeleton key={i} />
       ))}
@@ -96,7 +96,7 @@ export function AccountItemSkeleton() {
 /** Skeleton for the accounts list */
 export function AccountListSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="glass rounded-2xl overflow-hidden divide-y divide-dark-700/50">
+    <div className="glass rounded-lg overflow-hidden divide-y divide-dark-700/50">
       {Array.from({ length: count }).map((_, i) => (
         <AccountItemSkeleton key={i} />
       ))}
@@ -107,7 +107,7 @@ export function AccountListSkeleton({ count = 3 }: { count?: number }) {
 /** Skeleton for Dashboard summary cards */
 export function DashboardSummarySkeleton() {
   return (
-    <div className="glass rounded-2xl overflow-hidden">
+    <div className="glass rounded-lg overflow-hidden">
       {Array.from({ length: 3 }).map((_, i) => (
         <TransactionItemSkeleton key={i} />
       ))}
@@ -145,7 +145,7 @@ export function AppLoadingSkeleton() {
         <Skeleton className="w-10 h-10 rounded-xl" />
       </div>
       {/* Balance card skeleton */}
-      <div className="glass rounded-2xl p-5 mb-3">
+      <div className="glass rounded-lg p-5 mb-3">
         <div className="flex items-center gap-3 mb-3">
           <Skeleton className="w-10 h-10 rounded-xl" />
           <div className="space-y-1.5">
@@ -157,14 +157,14 @@ export function AppLoadingSkeleton() {
       </div>
       {/* Income/Expense row skeleton */}
       <div className="grid grid-cols-2 gap-3 mb-6">
-        <div className="glass rounded-2xl p-4 space-y-2">
+        <div className="glass rounded-lg p-4 space-y-2">
           <div className="flex items-center gap-2">
             <Skeleton className="w-8 h-8 rounded-lg" />
             <Skeleton className="h-2.5 w-14 rounded" />
           </div>
           <Skeleton className="h-5 w-24 rounded" />
         </div>
-        <div className="glass rounded-2xl p-4 space-y-2">
+        <div className="glass rounded-lg p-4 space-y-2">
           <div className="flex items-center gap-2">
             <Skeleton className="w-8 h-8 rounded-lg" />
             <Skeleton className="h-2.5 w-14 rounded" />
@@ -177,7 +177,7 @@ export function AppLoadingSkeleton() {
         <Skeleton className="h-4 w-32 rounded" />
         <Skeleton className="h-3 w-16 rounded" />
       </div>
-      <div className="glass rounded-2xl overflow-hidden divide-y divide-dark-700/50">
+      <div className="glass rounded-lg overflow-hidden divide-y divide-dark-700/50">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex items-center gap-3 px-4 py-3">
             <Skeleton className="w-10 h-10 rounded-xl shrink-0" />

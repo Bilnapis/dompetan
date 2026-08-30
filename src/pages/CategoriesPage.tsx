@@ -159,7 +159,7 @@ export function CategoriesPage() {
           }}
         />
       ) : (
-        <div className="lg:glass lg:rounded-2xl lg:overflow-hidden">
+        <div className="lg:glass lg:rounded-lg lg:overflow-hidden">
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}

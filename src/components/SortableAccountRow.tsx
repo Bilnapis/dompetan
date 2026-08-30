@@ -35,7 +35,7 @@ export function SortableAccountRow({
     <div
       ref={setNodeRef}
       style={style}
-      className={`glass rounded-2xl flex items-center gap-2 px-3 py-3 group transition-colors ${
+      className={`glass rounded-lg flex items-center gap-2 px-3 py-3 group transition-colors ${
         isDragging ? "bg-dark-800 shadow-xl" : "hover:bg-dark-800/50"
       }`}
     >

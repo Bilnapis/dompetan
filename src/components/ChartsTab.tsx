@@ -373,8 +373,8 @@ export function ChartsTab({
   if (loading) {
     return (
       <div className="space-y-4 animate-pulse">
-        <div className="glass rounded-2xl p-5 h-64 bg-dark-800/40" />
-        <div className="glass rounded-2xl p-5 h-64 bg-dark-800/40" />
+        <div className="glass rounded-lg p-5 h-64 bg-dark-800/40" />
+        <div className="glass rounded-lg p-5 h-64 bg-dark-800/40" />
       </div>
     );
   }
@@ -395,7 +395,7 @@ export function ChartsTab({
 
   return (
     <div className="space-y-5 mb-8 animate-fade-in">
-      <div className="glass rounded-2xl p-4">
+      <div className="glass rounded-lg p-4">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-semibold text-dark-100">
@@ -437,7 +437,7 @@ export function ChartsTab({
         </div>
       )}
 
-      <div className="glass rounded-2xl p-4">
+      <div className="glass rounded-lg p-4">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h3 className="text-sm font-semibold text-dark-100">

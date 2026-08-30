@@ -34,7 +34,7 @@ export function LoginPage() {
     <div className="min-h-dvh bg-dark-900 flex flex-col items-center justify-center px-6">
       {/* Logo */}
       <div className="mb-8 flex flex-col items-center">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center mb-4 glow-primary animate-slide-up">
+        <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center mb-4 glow-primary animate-slide-up">
           <Wallet className="w-8 h-8 text-white animate-float" />
         </div>
         <h1 className="text-2xl font-bold text-gradient animate-slide-up delay-75">Dompetan</h1>

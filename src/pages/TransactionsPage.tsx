@@ -619,282 +619,293 @@ export function TransactionsPage() {
       )}
 
       {/* ── DAILY TAB (default) ── */}
-      {activeTab !== "Kalendar" && activeTab !== "Bulanan" && activeTab !== "Grafik" && (
-        <>
-          {/* Summary Cards */}
-          <div className="grid grid-cols-3 gap-2 mb-5">
-            <button
-              type="button"
-              onClick={() =>
-                setFilterType(filterType === "income" ? "all" : "income")
-              }
-              aria-pressed={filterType === "income"}
-              className={`
-                glass rounded-xl p-3 text-center transition-all duration-200
+      {activeTab !== "Kalendar" &&
+        activeTab !== "Bulanan" &&
+        activeTab !== "Grafik" && (
+          <>
+            {/* Summary Cards */}
+            <div className="grid grid-cols-3 gap-2 mb-5">
+              <button
+                type="button"
+                onClick={() =>
+                  setFilterType(filterType === "income" ? "all" : "income")
+                }
+                aria-pressed={filterType === "income"}
+                className={`
+                glass rounded-xl p-3 text-left transition-all duration-200
                 ${
                   filterType === "income"
                     ? "bg-income/25 ring-2 ring-income shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_0_28px_rgba(34,197,94,0.28)]"
                     : "hover:bg-dark-800/60"
                 }
               `}
-            >
-              <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
-              <p className="text-sm font-bold text-income">
-                {formatCurrency(filteredSummary.totalIncome)}
-              </p>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setFilterType(filterType === "expense" ? "all" : "expense")
-              }
-              aria-pressed={filterType === "expense"}
-              className={`
-                glass rounded-xl p-3 text-center transition-all duration-200
+              >
+                <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
+                <p className="text-sm font-bold text-income">
+                  {formatCurrency(filteredSummary.totalIncome)}
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setFilterType(filterType === "expense" ? "all" : "expense")
+                }
+                aria-pressed={filterType === "expense"}
+                className={`
+                glass rounded-xl p-3 text-left transition-all duration-200
                 ${
                   filterType === "expense"
                     ? "bg-expense/25 ring-2 ring-expense shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08),0_0_28px_rgba(239,68,68,0.28)]"
                     : "hover:bg-dark-800/60"
                 }
               `}
-            >
-              <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
-              <p className="text-sm font-bold text-expense">
-                {formatCurrency(filteredSummary.totalExpense)}
-              </p>
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilterType("all")}
-              className="glass rounded-xl p-3 text-center transition-all duration-200 hover:bg-dark-800/60"
-            >
-              <p className="text-[10px] text-dark-400 mb-1">Selisih</p>
-              <p
-                className={`text-sm font-bold ${filteredSummary.balance >= 0 ? "text-primary-400" : "text-expense"}`}
               >
-                {formatCurrency(filteredSummary.balance)}
-              </p>
-            </button>
-          </div>
-
-          {/* Search Bar */}
-          <div className="relative mb-5 group">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-              <Search className="w-4 h-4 text-dark-500 group-focus-within:text-primary-400 transition-colors" />
+                <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
+                <p className="text-sm font-bold text-expense">
+                  {formatCurrency(filteredSummary.totalExpense)}
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFilterType("all")}
+                className="glass rounded-xl p-3 text-left transition-all duration-200 hover:bg-dark-800/60"
+              >
+                <p className="text-[10px] text-dark-400 mb-1">Selisih</p>
+                <p
+                  className={`text-sm font-bold ${filteredSummary.balance >= 0 ? "text-primary-400" : "text-expense"}`}
+                >
+                  {formatCurrency(filteredSummary.balance)}
+                </p>
+              </button>
             </div>
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari transaksi..."
-              className="
-                w-full pl-10 pr-9 py-2.5 text-sm
-                bg-dark-800/60 border border-dark-700/60 rounded-xl
+
+            {/* Search Bar */}
+            <div className="relative mb-5 group">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                <Search className="w-4 h-4 text-dark-500 group-focus-within:text-primary-400 transition-colors" />
+              </div>
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari transaksi..."
+                className="
+                w-full pl-10 pr-9 py-3 text-sm
+                bg-dark-800/60 rounded-lg
                 text-dark-100 placeholder:text-dark-500
                 focus:outline-none focus:ring-1 focus:ring-primary-500/50 focus:border-primary-500/50
                 focus:bg-dark-800
                 transition-all duration-200
               "
-            />
-            {searchQuery && (
-              <button
-                onClick={() => {
-                  setSearchQuery("");
-                  searchInputRef.current?.focus();
-                }}
-                className="absolute inset-y-0 right-0 pr-3 flex items-center text-dark-500 hover:text-dark-300 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    searchInputRef.current?.focus();
+                  }}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-dark-500 hover:text-dark-300 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
 
-          {/* Transactions List */}
-          {loading ? (
-            <TransactionListSkeleton count={5} />
-          ) : groupedTransactions.length === 0 ? (
-            searchQuery ? (
-              <EmptyState
-                title="Tidak ditemukan"
-                description={`Tidak ada transaksi yang cocok dengan "${searchQuery}"`}
-              />
-            ) : (
-              <EmptyState
-                title="Belum ada transaksi"
-                description="Transaksi yang kamu buat akan muncul di sini"
-                actionLabel="Tambah Transaksi"
-                onAction={() => navigate("/transaction/form")}
-              />
-            )
-          ) : isDesktop ? (
-            /* ── DESKTOP TABLE VIEW ── */
-            <div className="glass rounded-2xl overflow-hidden mb-6">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-dark-700/50">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide w-28">
-                      Tanggal
-                    </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide">
-                      Kategori
-                    </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide">
-                      Catatan
-                    </th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide">
-                      Dompet
-                    </th>
-                    <th className="text-right px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide">
-                      Jumlah
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-dark-700/30">
-                  {groupedTransactions.map(([date, txs]) => {
-                    const groupDate = parseLocalDate(date);
-                    const dayNum = groupDate.getDate();
-                    const dayName = DAY_NAMES_SHORT[groupDate.getDay()];
-                    const monthYear = `${String(groupDate.getMonth() + 1).padStart(2, "0")}.${groupDate.getFullYear()}`;
-                    return txs.map((tx, idx) => {
-                      const isIncome = tx.type === "income";
-                      const isTransfer = tx.category_id === null;
-                      return (
-                        <tr
-                          key={tx.id}
-                          onClick={() => handleEdit(tx)}
-                          className="hover:bg-dark-800/50 cursor-pointer transition-colors group"
-                        >
-                          {idx === 0 ? (
-                            <td
-                              className="px-4 py-3 align-top"
-                              rowSpan={txs.length}
-                            >
-                              <div className="flex flex-col">
-                                <span className="text-2xl font-bold text-dark-100 leading-none">
-                                  {dayNum}
-                                </span>
-                                <span className="text-[10px] font-semibold text-primary-300 mt-0.5">
-                                  {dayName}
-                                </span>
-                                <span className="text-[10px] text-dark-500">
-                                  {monthYear}
+            {/* Transactions List */}
+            {loading ? (
+              <TransactionListSkeleton count={5} />
+            ) : groupedTransactions.length === 0 ? (
+              searchQuery ? (
+                <EmptyState
+                  title="Tidak ditemukan"
+                  description={`Tidak ada transaksi yang cocok dengan "${searchQuery}"`}
+                />
+              ) : (
+                <EmptyState
+                  title="Belum ada transaksi"
+                  description="Transaksi yang kamu buat akan muncul di sini"
+                  actionLabel="Tambah Transaksi"
+                  onAction={() => navigate("/transaction/form")}
+                />
+              )
+            ) : isDesktop ? (
+              /* ── DESKTOP TABLE VIEW ── */
+              <div className="glass rounded-lg overflow-hidden mb-6">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b border-dark-700/50">
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide w-28">
+                        Tanggal
+                      </th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide">
+                        Kategori
+                      </th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide">
+                        Catatan
+                      </th>
+                      <th className="text-left px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide">
+                        Dompet
+                      </th>
+                      <th className="text-right px-4 py-3 text-xs font-semibold text-dark-400 uppercase tracking-wide">
+                        Jumlah
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-dark-700/30">
+                    {groupedTransactions.map(([date, txs]) => {
+                      const groupDate = parseLocalDate(date);
+                      const dayNum = groupDate.getDate();
+                      const dayName = DAY_NAMES_SHORT[groupDate.getDay()];
+                      const monthYear = `${String(groupDate.getMonth() + 1).padStart(2, "0")}.${groupDate.getFullYear()}`;
+                      return txs.map((tx, idx) => {
+                        const isIncome = tx.type === "income";
+                        const isTransfer = tx.category_id === null;
+                        return (
+                          <tr
+                            key={tx.id}
+                            onClick={() => handleEdit(tx)}
+                            className="hover:bg-dark-800/50 cursor-pointer transition-colors group"
+                          >
+                            {idx === 0 ? (
+                              <td
+                                className="px-4 py-3 align-top"
+                                rowSpan={txs.length}
+                              >
+                                <div className="flex flex-col">
+                                  <span className="text-2xl font-bold text-dark-100 leading-none">
+                                    {dayNum}
+                                  </span>
+                                  <span className="text-[10px] font-semibold text-primary-300 mt-0.5">
+                                    {dayName}
+                                  </span>
+                                  <span className="text-[10px] text-dark-500">
+                                    {monthYear}
+                                  </span>
+                                </div>
+                              </td>
+                            ) : null}
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <div
+                                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-sm ${isTransfer ? "bg-primary-500/10" : isIncome ? "bg-income/10" : "bg-expense/10"}`}
+                                >
+                                  {tx.category?.icon ??
+                                    (isTransfer ? "↔" : isIncome ? "↑" : "↓")}
+                                </div>
+                                <span className="text-dark-200 text-xs">
+                                  {tx.category?.name ??
+                                    (isTransfer
+                                      ? "Transfer"
+                                      : "Tanpa Kategori")}
                                 </span>
                               </div>
                             </td>
-                          ) : null}
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              <div
-                                className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-sm ${isTransfer ? "bg-primary-500/10" : isIncome ? "bg-income/10" : "bg-expense/10"}`}
-                              >
-                                {tx.category?.icon ??
-                                  (isTransfer ? "↔" : isIncome ? "↑" : "↓")}
-                              </div>
-                              <span className="text-dark-200 text-xs">
-                                {tx.category?.name ??
-                                  (isTransfer ? "Transfer" : "Tanpa Kategori")}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3 text-dark-400 text-xs max-w-[200px] truncate">
-                            {tx.note ?? (
-                              <span className="text-dark-600">—</span>
-                            )}
-                          </td>
-                          <td className="px-4 py-3 text-dark-400 text-xs">
-                            {tx.account?.name ?? (
-                              <span className="text-dark-600">—</span>
-                            )}
-                          </td>
-                          <td
-                            className={`px-4 py-3 text-right font-semibold text-sm ${isTransfer ? "text-primary-400" : isIncome ? "text-income" : "text-expense"}`}
-                          >
-                            {isIncome ? "+" : "-"}
-                            {formatCurrency(Number(tx.amount))}
-                          </td>
-                        </tr>
-                      );
-                    });
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            /* ── MOBILE CARD VIEW ── */
-            <div className="space-y-4 mb-6">
-              {groupedTransactions.map(([date, txs]) => {
-                const groupDate = parseLocalDate(date);
-                const dayNum = groupDate.getDate();
-                const dayName = DAY_NAMES_SHORT[groupDate.getDay()];
-                const monthYear = `${String(groupDate.getMonth() + 1).padStart(2, "0")}.${groupDate.getFullYear()}`;
-                const dailyIncome = txs
-                  .filter((t) => t.type === "income" && t.category_id !== null)
-                  .reduce((sum, t) => sum + Number(t.amount), 0);
-                const dailyExpense = txs
-                  .filter((t) => t.type === "expense" && t.category_id !== null)
-                  .reduce((sum, t) => sum + Number(t.amount), 0);
+                            <td className="px-4 py-3 text-dark-400 text-xs max-w-[200px] truncate">
+                              {tx.note ?? (
+                                <span className="text-dark-600">—</span>
+                              )}
+                            </td>
+                            <td className="px-4 py-3 text-dark-400 text-xs">
+                              {tx.account?.name ?? (
+                                <span className="text-dark-600">—</span>
+                              )}
+                            </td>
+                            <td
+                              className={`px-4 py-3 text-right font-semibold text-sm ${isTransfer ? "text-primary-400" : isIncome ? "text-income" : "text-expense"}`}
+                            >
+                              {isIncome ? "+" : "-"}
+                              {formatCurrency(Number(tx.amount))}
+                            </td>
+                          </tr>
+                        );
+                      });
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              /* ── MOBILE CARD VIEW ── */
+              <div className="space-y-4 mb-6">
+                {groupedTransactions.map(([date, txs]) => {
+                  const groupDate = parseLocalDate(date);
+                  const dayNum = groupDate.getDate();
+                  const dayName = DAY_NAMES_SHORT[groupDate.getDay()];
+                  const monthYear = `${String(groupDate.getMonth() + 1).padStart(2, "0")}.${groupDate.getFullYear()}`;
+                  const dailyIncome = txs
+                    .filter(
+                      (t) => t.type === "income" && t.category_id !== null,
+                    )
+                    .reduce((sum, t) => sum + Number(t.amount), 0);
+                  const dailyExpense = txs
+                    .filter(
+                      (t) => t.type === "expense" && t.category_id !== null,
+                    )
+                    .reduce((sum, t) => sum + Number(t.amount), 0);
 
-                return (
-                  <div key={date} className="glass rounded-2xl overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate("/transaction/form", {
-                          state: { prefilledDate: date },
-                        })
-                      }
-                      className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-dark-700/50 text-left hover:bg-dark-700/30 active:bg-dark-700/50 transition-colors"
+                  return (
+                    <div
+                      key={date}
+                      className="glass rounded-lg overflow-hidden"
                     >
-                      <div className="w-14 h-14 rounded-2xl bg-primary-500/15 border border-primary-500/25 flex items-center justify-center shrink-0">
-                        <span className="text-3xl font-bold text-dark-100 leading-none">
-                          {dayNum}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-0.5">
-                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-dark-800 text-[10px] font-semibold text-primary-300 w-fit">
-                          {dayName}
-                        </span>
-                        <span className="text-xs text-dark-400">
-                          {monthYear}
-                        </span>
-                        <span className="text-[10px] text-dark-500">
-                          {txs.length} transaksi
-                        </span>
-                      </div>
-                      <div className="flex-1" />
-                      <div className="flex flex-col items-end gap-1">
-                        {dailyIncome > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-income/10 px-2 py-1 text-xs font-semibold text-income">
-                            <TrendingUp className="h-3 w-3" />+
-                            {formatCurrency(dailyIncome)}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate("/transaction/form", {
+                            state: { prefilledDate: date },
+                          })
+                        }
+                        className="w-full flex items-center gap-3 px-4 py-3.5 border-b border-dark-700/50 text-left hover:bg-dark-700/30 active:bg-dark-700/50 transition-colors"
+                      >
+                        <div className="w-14 h-14 rounded-xl bg-primary-500/15 border border-primary-500/25 flex items-center justify-center shrink-0">
+                          <span className="text-3xl font-bold text-dark-100 leading-none">
+                            {dayNum}
                           </span>
-                        )}
-                        {dailyExpense > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-expense/10 px-2 py-1 text-xs font-semibold text-expense">
-                            <TrendingDown className="h-3 w-3" />-
-                            {formatCurrency(dailyExpense)}
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                          <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-dark-800 text-[10px] font-semibold text-primary-300 w-fit">
+                            {dayName}
                           </span>
-                        )}
+                          <span className="text-xs text-dark-400">
+                            {monthYear}
+                          </span>
+                          <span className="text-[10px] text-dark-500">
+                            {txs.length} transaksi
+                          </span>
+                        </div>
+                        <div className="flex-1" />
+                        <div className="flex flex-col items-end gap-1">
+                          {dailyIncome > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-income/10 px-2 py-1 text-xs font-semibold text-income">
+                              <TrendingUp className="h-3 w-3" />+
+                              {formatCurrency(dailyIncome)}
+                            </span>
+                          )}
+                          {dailyExpense > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded-lg bg-expense/10 px-2 py-1 text-xs font-semibold text-expense">
+                              <TrendingDown className="h-3 w-3" />-
+                              {formatCurrency(dailyExpense)}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                      <div>
+                        {txs.map((tx) => (
+                          <TransactionItem
+                            key={tx.id}
+                            transaction={tx}
+                            onEdit={handleEdit}
+                            showDate={false}
+                          />
+                        ))}
                       </div>
-                    </button>
-                    <div className="divide-y divide-dark-700/50">
-                      {txs.map((tx) => (
-                        <TransactionItem
-                          key={tx.id}
-                          transaction={tx}
-                          onEdit={handleEdit}
-                          showDate={false}
-                        />
-                      ))}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </>
-      )}
+                  );
+                })}
+              </div>
+            )}
+          </>
+        )}
     </div>
   );
 }

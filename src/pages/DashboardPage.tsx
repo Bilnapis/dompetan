@@ -102,7 +102,7 @@ export function DashboardPage() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-6">
         {/* Balance Card */}
-        <div className="glass rounded-2xl p-5 relative overflow-hidden">
+        <div className="glass rounded-lg p-5 relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500/5 rounded-full -translate-y-1/2 translate-x-1/2 pointer-events-none" />
           <div className="relative z-10 flex items-center gap-3 mb-3">
             <div className="w-10 h-10 rounded-xl bg-primary-500/15 flex items-center justify-center">
@@ -139,7 +139,7 @@ export function DashboardPage() {
 
         {/* Income & Expense Row */}
         <div className="grid grid-cols-2 lg:grid-cols-1 gap-3 lg:contents">
-          <div className="glass rounded-2xl p-4">
+          <div className="glass rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-8 h-8 rounded-lg bg-income/15 flex items-center justify-center">
                 <TrendingUp className="w-4 h-4 text-income" />
@@ -154,7 +154,7 @@ export function DashboardPage() {
                 : "Rp ••••••••"}
             </p>
           </div>
-          <div className="glass rounded-2xl p-4">
+          <div className="glass rounded-lg p-4">
             <div className="flex items-center gap-2 mb-2">
               <div className="w-8 h-8 rounded-lg bg-expense/15 flex items-center justify-center">
                 <TrendingDown className="w-4 h-4 text-expense" />
@@ -187,7 +187,7 @@ export function DashboardPage() {
           </button>
         </div>
 
-        <div className="glass rounded-2xl overflow-hidden">
+        <div className="glass rounded-lg overflow-hidden">
           {loading ? (
             <DashboardSummarySkeleton />
           ) : recentTransactions.length === 0 ? (
