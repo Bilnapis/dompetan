@@ -23,6 +23,7 @@ import {
 import { useSettings } from "../contexts/SettingsContext";
 import { TransactionListSkeleton } from "../components/ui/Skeleton";
 import { CalendarView } from "../components/CalendarView";
+import { ChartsTab } from "../components/ChartsTab";
 import type {
   TransactionWithDetails,
   CategoryType,
@@ -117,7 +118,7 @@ export function TransactionsPage() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [filterMonth, setFilterMonth] = useState<string | null>(null);
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<string>("Daily");
+  const [activeTab, setActiveTab] = useState<string>("Harian");
   const isDesktop = useIsDesktop();
   // Monthly view: which month row is expanded (YYYY-MM)
   const [expandedMonth, setExpandedMonth] = useState<string | null>(null);
@@ -220,7 +221,7 @@ export function TransactionsPage() {
 
   const { transactions: yearTransactions, loading: yearLoading } =
     useTransactions(
-      activeTab === "Monthly" && yearDateRange
+      (activeTab === "Bulanan" || activeTab === "Grafik") && yearDateRange
         ? {
             type: "all",
             startDate: yearDateRange.start,
@@ -333,8 +334,8 @@ export function TransactionsPage() {
       <div className="flex items-center justify-between mb-5">
         <h1 className="text-xl font-bold text-dark-100">Transaksi</h1>
         <div className="flex items-center gap-1">
-          {activeTab === "Monthly" ? (
-            /* Year-only navigator for Monthly tab */
+          {activeTab === "Bulanan" || activeTab === "Grafik" ? (
+            /* Year-only navigator for Monthly and Grafik tab */
             <>
               <button
                 onClick={handlePrevYear}
@@ -394,13 +395,13 @@ export function TransactionsPage() {
       </div>
 
       {/* Top Navigation Tabs */}
-      <div className="flex justify-between items-center border-b border-dark-700/50 mb-6 overflow-x-auto no-scrollbar">
-        {["Harian", "Kalendar", "Bulanan", "Note"].map((tab) => (
+      <div className="flex items-center border-b border-dark-700/50 mb-6">
+        {["Harian", "Kalendar", "Bulanan", "Grafik"].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`
-              pb-3 px-2 text-sm font-medium whitespace-nowrap transition-colors relative
+              flex-1 pb-3 px-2 text-sm font-medium text-center whitespace-nowrap transition-colors relative
               ${activeTab === tab ? "text-dark-100" : "text-dark-500 hover:text-dark-300"}
             `}
           >
@@ -413,7 +414,7 @@ export function TransactionsPage() {
       </div>
 
       {/* ── CALENDAR TAB ── */}
-      {activeTab === "Calendar" && (
+      {activeTab === "Kalendar" && (
         <div className="mb-6">
           <CalendarView
             transactions={transactions}
@@ -424,7 +425,7 @@ export function TransactionsPage() {
       )}
 
       {/* ── MONTHLY TAB ── */}
-      {activeTab === "Monthly" && (
+      {activeTab === "Bulanan" && (
         <div className="mb-6 animate-fade-in">
           {/* Yearly Summary Cards */}
           <div className="grid grid-cols-3 gap-2 mb-5">
@@ -606,8 +607,19 @@ export function TransactionsPage() {
         </div>
       )}
 
+      {/* ── GRAFIK TAB ── */}
+      {activeTab === "Grafik" && (
+        <ChartsTab
+          year={currentYear}
+          transactions={yearTransactions}
+          loading={yearLoading}
+          startDay={startDay}
+          weekendBehavior={weekendBehavior}
+        />
+      )}
+
       {/* ── DAILY TAB (default) ── */}
-      {activeTab !== "Calendar" && activeTab !== "Monthly" && (
+      {activeTab !== "Kalendar" && activeTab !== "Bulanan" && activeTab !== "Grafik" && (
         <>
           {/* Summary Cards */}
           <div className="grid grid-cols-3 gap-2 mb-5">
