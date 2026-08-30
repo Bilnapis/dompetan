@@ -19,6 +19,9 @@ export function TransactionFormPage() {
   const location = useLocation();
   const editData = (location.state as any)
     ?.editData as TransactionWithDetails | null;
+  const prefilledDate = (location.state as any)?.prefilledDate as
+    | string
+    | undefined;
   const { settings, loading: settingsLoading } = useSettings();
 
   const monthRange = useMemo(() => {
@@ -45,7 +48,7 @@ export function TransactionFormPage() {
   const [accountId, setAccountId] = useState("");
   const [toAccountId, setToAccountId] = useState("");
   const [note, setNote] = useState("");
-  const [date, setDate] = useState(toDateInputValue());
+  const [date, setDate] = useState(prefilledDate ?? toDateInputValue());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showCategoryPicker, setShowCategoryPicker] = useState(false);
