@@ -242,7 +242,7 @@ export function ChartsTab({
             cornerRadius: 8,
             callbacks: {
               label: (ctx) =>
-                ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y)}`,
+                ` ${ctx.dataset.label}: ${formatCurrency(ctx.parsed.y ?? 0)}`,
             },
           },
         },
