@@ -17,6 +17,14 @@ export function formatCurrency(amount: number): string {
   }).format(amount)
 }
 
+/** Format angka dengan pemisah ribuan Indonesia, tanpa simbol mata uang. */
+export function formatNumber(amount: number): string {
+  return new Intl.NumberFormat('id-ID', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(amount)
+}
+
 /**
  * Format tanggal ke format panjang Indonesia
  * @example formatDate('2026-08-08') → "8 Agustus 2026"

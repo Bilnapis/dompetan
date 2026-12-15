@@ -11,7 +11,7 @@ import {
   PieController,
   type ChartConfiguration,
 } from "chart.js";
-import { formatCurrency, getCycleDateRange } from "../lib/helpers";
+import { formatCurrency, formatNumber, getCycleDateRange } from "../lib/helpers";
 import type {
   TransactionWithDetails,
   WeekendBehavior,
@@ -417,13 +417,13 @@ export function ChartsTab({
           <div className="glass rounded-xl p-3 text-center">
             <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
             <p className="text-xs font-bold text-income truncate">
-              {formatCurrency(selectedMonthData.income)}
+              {formatNumber(selectedMonthData.income)}
             </p>
           </div>
           <div className="glass rounded-xl p-3 text-center">
             <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
             <p className="text-xs font-bold text-expense truncate">
-              {formatCurrency(selectedMonthData.expense)}
+              {formatNumber(selectedMonthData.expense)}
             </p>
           </div>
           <div className="glass rounded-xl p-3 text-center">
@@ -431,7 +431,7 @@ export function ChartsTab({
             <p
               className={`text-xs font-bold truncate ${selectedMonthData.balance >= 0 ? "text-primary-400" : "text-expense"}`}
             >
-              {formatCurrency(selectedMonthData.balance)}
+              {formatNumber(selectedMonthData.balance)}
             </p>
           </div>
         </div>

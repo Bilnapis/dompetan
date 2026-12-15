@@ -19,6 +19,7 @@ import {
   getCurrentCycleMonth,
   formatDateShort,
   formatCurrency,
+  formatNumber,
   toDateInputValue,
 } from "../lib/helpers";
 import { useSettings } from "../contexts/SettingsContext";
@@ -441,13 +442,13 @@ export function TransactionsPage() {
             <div className="glass rounded-xl p-3 text-center">
               <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
               <p className="text-sm font-bold text-income">
-                {formatCurrency(yearlySummary.income)}
+                {formatNumber(yearlySummary.income)}
               </p>
             </div>
             <div className="glass rounded-xl p-3 text-center">
               <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
               <p className="text-sm font-bold text-expense">
-                {formatCurrency(yearlySummary.expense)}
+                {formatNumber(yearlySummary.expense)}
               </p>
             </div>
             <div className="glass rounded-xl p-3 text-center">
@@ -459,7 +460,7 @@ export function TransactionsPage() {
                     : "text-expense"
                 }`}
               >
-                {formatCurrency(yearlySummary.balance)}
+                {formatNumber(yearlySummary.balance)}
               </p>
             </div>
           </div>
@@ -651,7 +652,7 @@ export function TransactionsPage() {
               >
                 <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
                 <p className="text-sm font-bold text-income">
-                  {formatCurrency(filteredSummary.totalIncome)}
+                  {formatNumber(filteredSummary.totalIncome)}
                 </p>
               </button>
               <button
@@ -671,7 +672,7 @@ export function TransactionsPage() {
               >
                 <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
                 <p className="text-sm font-bold text-expense">
-                  {formatCurrency(filteredSummary.totalExpense)}
+                  {formatNumber(filteredSummary.totalExpense)}
                 </p>
               </button>
               <button
@@ -683,30 +684,12 @@ export function TransactionsPage() {
                 <p
                   className={`text-sm font-bold ${filteredSummary.balance >= 0 ? "text-primary-400" : "text-expense"}`}
                 >
-                  {formatCurrency(filteredSummary.balance)}
+                  {formatNumber(filteredSummary.balance)}
                 </p>
               </button>
             </div>
 
             {/* Search Bar */}
-            <div className="flex flex-wrap gap-2 mb-4" aria-label="Filter tipe transaksi">
-              {([
-                ["all", "Semua"],
-                ["income", "Pemasukan"],
-                ["expense", "Pengeluaran"],
-                ["transfer", "Transfer"],
-              ] as const).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={filterType === value}
-                  onClick={() => setFilterType(value)}
-                  className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${filterType === value ? "bg-primary-500/20 text-primary-300 ring-1 ring-primary-500/50" : "bg-dark-800 text-dark-400 hover:text-dark-200"}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
             <div className="relative mb-5 group">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                 <Search className="w-4 h-4 text-dark-500 group-focus-within:text-primary-400 transition-colors" />

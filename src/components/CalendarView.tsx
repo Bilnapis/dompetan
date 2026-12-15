@@ -6,7 +6,7 @@ import {
   TrendingUp,
   WalletCards,
 } from "lucide-react";
-import { formatCurrency } from "../lib/helpers";
+import { formatCurrency, formatNumber } from "../lib/helpers";
 import { TransactionItem } from "./TransactionItem";
 import type { TransactionWithDetails } from "../types/database";
 
@@ -313,13 +313,13 @@ export function CalendarView({
           <div className="glass rounded-xl p-3 text-center">
             <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
             <p className="text-sm font-bold text-income">
-              {formatCurrency(summary.totalIncome)}
+              {formatNumber(summary.totalIncome)}
             </p>
           </div>
           <div className="glass rounded-xl p-3 text-center">
             <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
             <p className="text-sm font-bold text-expense">
-              {formatCurrency(summary.totalExpense)}
+              {formatNumber(summary.totalExpense)}
             </p>
           </div>
           <div className="glass rounded-xl p-3 text-center">
@@ -327,7 +327,7 @@ export function CalendarView({
             <p
               className={`text-sm font-bold ${summary.balance >= 0 ? "text-primary-400" : "text-expense"}`}
             >
-              {formatCurrency(summary.balance)}
+              {formatNumber(summary.balance)}
             </p>
           </div>
         </div>
