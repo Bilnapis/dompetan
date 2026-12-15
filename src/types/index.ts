@@ -13,6 +13,7 @@ export type {
   CategoryInsert,
   CategoryUpdate,
   Transaction,
+  TransactionType,
   TransactionInsert,
   TransactionUpdate,
   TransactionWithDetails,

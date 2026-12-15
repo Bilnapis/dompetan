@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
-import type { TransactionInsert, TransactionUpdate, TransactionWithDetails, CategoryType } from '../types/database'
+import type { TransactionInsert, TransactionUpdate, TransactionWithDetails, TransactionType } from '../types/database'
+import { validateTransaction } from '../lib/transactions'
 
 interface UseTransactionsOptions {
-  type?: CategoryType | 'all'
+  type?: TransactionType | 'all'
   startDate?: string
   endDate?: string
 }
@@ -44,10 +45,11 @@ export function useTransactions(options?: UseTransactionsOptions) {
 
         let query = supabase
           .from('transactions')
-          .select('*, category:categories(*), account:accounts(*)')
+          .select('*, category:categories(*), account:accounts!transactions_account_id_fkey(*), to_account:accounts!transactions_to_account_id_fkey(*)')
           .eq('user_id', user.id)
           .order('transaction_date', { ascending: false })
           .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
           .range(from, to)
 
         // Apply type filter
@@ -75,7 +77,7 @@ export function useTransactions(options?: UseTransactionsOptions) {
 
       setTransactions(allTransactions)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Gagal memuat transaksi')
+      setError(err && typeof err === 'object' && 'message' in err ? String(err.message) : 'Gagal memuat transaksi')
     } finally {
       setLoading(false)
     }
@@ -87,6 +89,8 @@ export function useTransactions(options?: UseTransactionsOptions) {
 
   const addTransaction = async (data: TransactionInsert) => {
     if (!user) return { error: 'Not authenticated' }
+    const validationError = validateTransaction(data)
+    if (validationError) return { error: validationError }
 
     const { error } = await supabase
       .from('transactions')
@@ -105,46 +109,30 @@ export function useTransactions(options?: UseTransactionsOptions) {
     transaction_date: string,
     note?: string
   ) => {
-    if (!user) return { error: 'Not authenticated' }
-
-    const expenseTx = {
-      user_id: user.id,
+    return addTransaction({
       account_id: fromAccountId,
-      type: 'expense',
+      to_account_id: toAccountId,
+      type: 'transfer',
+      category_id: null,
       amount,
       transaction_date,
-      note: note ? `Transfer Keluar: ${note}` : 'Transfer Keluar'
-    }
-
-    const incomeTx = {
-      user_id: user.id,
-      account_id: toAccountId,
-      type: 'income',
-      amount,
-      transaction_date,
-      note: note ? `Transfer Masuk: ${note}` : 'Transfer Masuk'
-    }
-
-    const { error } = await supabase
-      .from('transactions')
-      .insert([expenseTx, incomeTx] as never)
-
-    if (error) return { error: error.message }
-
-    await fetchTransactions()
-    return { error: null }
+      note: note?.trim() || null,
+    })
   }
 
   const updateTransaction = async (id: string, data: TransactionUpdate) => {
     if (!user) return { error: 'Not authenticated' }
 
-    const { error } = await supabase
+    const { data: updated, error } = await supabase
       .from('transactions')
       .update(data as never)
       .eq('id', id)
       .eq('user_id', user.id)
+      .select('id')
+      .single()
 
     if (error) return { error: error.message }
+    if (!updated) return { error: 'Transaksi tidak ditemukan' }
 
     await fetchTransactions()
     return { error: null }
@@ -153,13 +141,16 @@ export function useTransactions(options?: UseTransactionsOptions) {
   const deleteTransaction = async (id: string) => {
     if (!user) return { error: 'Not authenticated' }
 
-    const { error } = await supabase
+    const { data: deleted, error } = await supabase
       .from('transactions')
       .delete()
       .eq('id', id)
       .eq('user_id', user.id)
+      .select('id')
+      .single()
 
     if (error) return { error: error.message }
+    if (!deleted) return { error: 'Transaksi tidak ditemukan' }
 
     await fetchTransactions()
     return { error: null }

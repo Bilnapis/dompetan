@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { useTransactions } from "../hooks/useTransactions";
+import { getTransactionAccountLabel } from "../lib/transactions";
 import { useNavigate } from "react-router-dom";
 import { TransactionItem } from "../components/TransactionItem";
 import { EmptyState } from "../components/ui/EmptyState";
@@ -26,11 +27,11 @@ import { CalendarView } from "../components/CalendarView";
 import { ChartsTab } from "../components/ChartsTab";
 import type {
   TransactionWithDetails,
-  CategoryType,
+  TransactionType,
   WeekendBehavior,
 } from "../types/database";
 
-type FilterType = "all" | CategoryType;
+type FilterType = "all" | TransactionType;
 type CycleWeek = {
   start: string;
   end: string;
@@ -189,7 +190,7 @@ export function TransactionsPage() {
     );
   }, [resolvedFilterMonth, settings]);
 
-  const { transactions, loading } = useTransactions(
+  const { transactions, loading, error } = useTransactions(
     dateRange
       ? {
           type: "all",
@@ -219,7 +220,7 @@ export function TransactionsPage() {
     return { start: toDateInputValue(start), end: toDateInputValue(end) };
   }, [resolvedFilterMonth, settings]);
 
-  const { transactions: yearTransactions, loading: yearLoading } =
+  const { transactions: yearTransactions, loading: yearLoading, error: yearError } =
     useTransactions(
       (activeTab === "Bulanan" || activeTab === "Grafik") && yearDateRange
         ? {
@@ -240,12 +241,15 @@ export function TransactionsPage() {
       const note = (tx.note || "").toLowerCase();
       const categoryName = (tx.category?.name || "").toLowerCase();
       const accountName = (tx.account?.name || "").toLowerCase();
+      const toAccountName = (tx.to_account?.name || "").toLowerCase();
       const amountStr = String(tx.amount);
 
       return (
         note.includes(query) ||
         categoryName.includes(query) ||
         accountName.includes(query) ||
+        toAccountName.includes(query) ||
+        (tx.type === "transfer" && "transfer".includes(query)) ||
         amountStr.includes(query)
       );
     });
@@ -395,6 +399,11 @@ export function TransactionsPage() {
       </div>
 
       {/* Top Navigation Tabs */}
+      {(error || yearError) && (
+        <p role="alert" className="mb-4 rounded-xl bg-expense/10 p-3 text-sm text-expense">
+          Gagal memuat transaksi. Silakan coba lagi.
+        </p>
+      )}
       <div className="flex items-center border-b border-dark-700/50 mb-6">
         {["Harian", "Kalendar", "Bulanan", "Grafik"].map((tab) => (
           <button
@@ -680,6 +689,24 @@ export function TransactionsPage() {
             </div>
 
             {/* Search Bar */}
+            <div className="flex flex-wrap gap-2 mb-4" aria-label="Filter tipe transaksi">
+              {([
+                ["all", "Semua"],
+                ["income", "Pemasukan"],
+                ["expense", "Pengeluaran"],
+                ["transfer", "Transfer"],
+              ] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={filterType === value}
+                  onClick={() => setFilterType(value)}
+                  className={`rounded-lg px-3 py-2 text-xs font-medium transition-colors ${filterType === value ? "bg-primary-500/20 text-primary-300 ring-1 ring-primary-500/50" : "bg-dark-800 text-dark-400 hover:text-dark-200"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
             <div className="relative mb-5 group">
               <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                 <Search className="w-4 h-4 text-dark-500 group-focus-within:text-primary-400 transition-colors" />
@@ -760,7 +787,7 @@ export function TransactionsPage() {
                       const monthYear = `${String(groupDate.getMonth() + 1).padStart(2, "0")}.${groupDate.getFullYear()}`;
                       return txs.map((tx, idx) => {
                         const isIncome = tx.type === "income";
-                        const isTransfer = tx.category_id === null;
+                        const isTransfer = tx.type === "transfer";
                         return (
                           <tr
                             key={tx.id}
@@ -807,14 +834,14 @@ export function TransactionsPage() {
                               )}
                             </td>
                             <td className="px-4 py-3 text-dark-400 text-xs">
-                              {tx.account?.name ?? (
+                              {getTransactionAccountLabel(tx) || (
                                 <span className="text-dark-600">—</span>
                               )}
                             </td>
                             <td
                               className={`px-4 py-3 text-right font-semibold text-sm ${isTransfer ? "text-primary-400" : isIncome ? "text-income" : "text-expense"}`}
                             >
-                              {isIncome ? "+" : "-"}
+                              {isTransfer ? "" : isIncome ? "+" : "-"}
                               {formatCurrency(Number(tx.amount))}
                             </td>
                           </tr>

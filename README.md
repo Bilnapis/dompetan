@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# Dompetan
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplikasi pencatatan keuangan pribadi dengan React, TypeScript, Vite, dan Supabase.
 
-Currently, two official plugins are available:
+## Menjalankan project lokal
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Jalankan perintah dari folder yang berisi `package.json` (folder `dompetan`):
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+npm install
+cp .env.example .env
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Edit `.env` dan isi konfigurasi project Supabase kamu:
+
+```dotenv
+VITE_SUPABASE_URL=https://PROJECT_ID.supabase.co
+VITE_SUPABASE_ANON_KEY=ANON_KEY_PROJECT_KAMU
+```
+
+Ganti kedua contoh nilai di atas dengan URL project dan anon key dari pengaturan API
+project Supabase. Gunakan anon key untuk aplikasi browser, bukan service role key.
+File `.env` sudah diabaikan oleh Git.
+
+```sh
+npm run dev
+```
+
+Buka URL `Local` yang tampil di terminal, biasanya **http://localhost:5173/**.
+Jika port tersebut sedang digunakan, Vite dapat memilih port lain.
+Setelah mengubah `.env`, restart server development.
+
+## Mengatasi halaman blank
+
+Jika variabel Supabase belum diisi, aplikasi menampilkan petunjuk konfigurasi.
+Sebelumnya, konfigurasi yang kosong menyebabkan error saat modul Supabase dimuat,
+sehingga React belum sempat menampilkan halaman.
+
+## Pemeriksaan
+
+```sh
+npm run build
+npm run lint
+```

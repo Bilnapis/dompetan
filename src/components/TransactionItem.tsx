@@ -1,6 +1,7 @@
 import { TrendingUp, TrendingDown, Wallet, ArrowRightLeft } from "lucide-react";
 import type { TransactionWithDetails } from "../types/database";
 import { formatCurrency, formatDateShort } from "../lib/helpers";
+import { getTransactionAccountLabel } from "../lib/transactions";
 
 interface TransactionItemProps {
   transaction: TransactionWithDetails;
@@ -14,7 +15,7 @@ export function TransactionItem({
   showDate = true,
 }: TransactionItemProps) {
   const isIncome = transaction.type === "income";
-  const isTransfer = transaction.category_id === null;
+  const isTransfer = transaction.type === "transfer";
 
   return (
     <div
@@ -49,10 +50,10 @@ export function TransactionItem({
             (isTransfer ? "Transfer" : "Tanpa Kategori")}
         </p>
         <div className="flex items-center gap-1.5 text-[11px] text-dark-400 mt-0.5 truncate">
-          {transaction.account && (
+          {(transaction.account || isTransfer) && (
             <span className="inline-flex items-center gap-1">
               <Wallet className="w-3 h-3" />
-              {transaction.account.name}
+              {getTransactionAccountLabel(transaction)}
             </span>
           )}
           {transaction.note && (
@@ -74,7 +75,7 @@ export function TransactionItem({
         <p
           className={`text-sm font-semibold ${isTransfer ? "text-primary-400" : isIncome ? "text-income" : "text-expense"}`}
         >
-          {isIncome ? "+" : "-"}
+          {isTransfer ? "" : isIncome ? "+" : "-"}
           {formatCurrency(Number(transaction.amount))}
         </p>
         {showDate && (

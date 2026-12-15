@@ -4,7 +4,8 @@
 
 // ── Enum Types ──────────────────────────
 
-export type CategoryType = 'income' | 'expense' | "transfer"
+export type CategoryType = 'income' | 'expense'
+export type TransactionType = CategoryType | 'transfer'
 export type WeekendBehavior = 'none' | 'previous_friday' | 'next_monday'
 
 // ── Row Types (data from database) ─────
@@ -47,8 +48,9 @@ export interface Transaction {
   id: string
   user_id: string
   amount: number
-  type: CategoryType
+  type: TransactionType
   account_id: string | null
+  to_account_id: string | null
   category_id: string | null
   note: string | null
   transaction_date: string
@@ -74,8 +76,9 @@ export type CategoryInsert = Omit<Category, 'id' | 'created_at' | 'user_id'>
 
 export interface TransactionInsert {
   amount: number
-  type: CategoryType
+  type: TransactionType
   account_id?: string | null
+  to_account_id?: string | null
   category_id?: string | null
   note?: string | null
   transaction_date?: string // Defaults to today
@@ -94,8 +97,9 @@ export type CategoryUpdate = Partial<CategoryInsert>
 
 export interface TransactionUpdate {
   amount?: number
-  type?: CategoryType
+  type?: TransactionType
   account_id?: string | null
+  to_account_id?: string | null
   category_id?: string | null
   note?: string | null
   transaction_date?: string
@@ -108,6 +112,7 @@ export type CategoryBudgetUpdate = Partial<CategoryBudgetInsert>
 export interface TransactionWithDetails extends Transaction {
   category: Category | null
   account: Account | null
+  to_account: Account | null
 }
 
 // ── Supabase Database Type ──────────────
@@ -144,7 +149,7 @@ export interface Database {
     Views: Record<string, never>
     Functions: Record<string, never>
     Enums: {
-      transaction_type: CategoryType
+      transaction_type: TransactionType
     }
   }
 }
