@@ -11,7 +11,8 @@ import {
   PieController,
   type ChartConfiguration,
 } from "chart.js";
-import { formatCurrency, formatNumber, getCycleDateRange } from "../lib/helpers";
+import { useSettings } from "../contexts/SettingsContext";
+import { formatCurrency, formatNumber, getCycleDateRange, HIDDEN_NOMINAL } from "../lib/helpers";
 import type {
   TransactionWithDetails,
   WeekendBehavior,
@@ -83,6 +84,7 @@ export function ChartsTab({
   startDay,
   weekendBehavior,
 }: ChartsTabProps) {
+  const { showNominal } = useSettings();
   const barChartRef = useRef<HTMLCanvasElement>(null);
   const pieChartRef = useRef<HTMLCanvasElement>(null);
   const barChartInstance = useRef<Chart | null>(null);
@@ -285,7 +287,7 @@ export function ChartsTab({
       barChartInstance.current?.destroy();
       barChartInstance.current = null;
     };
-  }, [monthlyData, loading]);
+  }, [monthlyData, loading, showNominal]);
 
   useEffect(() => {
     const chart = barChartInstance.current;
@@ -306,7 +308,7 @@ export function ChartsTab({
       return d.balance >= 0 ? "#3b82f6" : "#f43f5e";
     });
     chart.update("none");
-  }, [selectedMonth, monthlyData]);
+  }, [selectedMonth, monthlyData, loading, showNominal]);
 
   useEffect(() => {
     if (!pieChartRef.current) return;
@@ -368,7 +370,7 @@ export function ChartsTab({
       pieChartInstance.current?.destroy();
       pieChartInstance.current = null;
     };
-  }, [pieData]);
+  }, [pieData, loading, showNominal]);
 
   if (loading) {
     return (
@@ -401,15 +403,21 @@ export function ChartsTab({
             <h3 className="text-sm font-semibold text-dark-100">
               Ringkasan Tahunan
             </h3>
-            <p className="text-[11px] text-dark-500 mt-0.5">
-              Ketuk bar untuk detail bulanan ↓
-            </p>
+            {showNominal && (
+              <p className="text-[11px] text-dark-500 mt-0.5">
+                Ketuk bar untuk detail bulanan ↓
+              </p>
+            )}
           </div>
           <span className="text-xs font-semibold text-primary-400 bg-primary-500/10 border border-primary-500/20 rounded-lg px-2.5 py-1">
             {year}
           </span>
         </div>
-        <canvas ref={barChartRef} />
+        {showNominal ? (
+          <canvas ref={barChartRef} />
+        ) : (
+          <p className="py-10 text-center text-sm text-dark-400">Nominal disembunyikan</p>
+        )}
       </div>
 
       {selectedMonthData && (
@@ -417,13 +425,13 @@ export function ChartsTab({
           <div className="glass rounded-xl p-3 text-center">
             <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
             <p className="text-xs font-bold text-income truncate">
-              {formatNumber(selectedMonthData.income)}
+              {showNominal ? formatNumber(selectedMonthData.income) : HIDDEN_NOMINAL}
             </p>
           </div>
           <div className="glass rounded-xl p-3 text-center">
             <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
             <p className="text-xs font-bold text-expense truncate">
-              {formatNumber(selectedMonthData.expense)}
+              {showNominal ? formatNumber(selectedMonthData.expense) : HIDDEN_NOMINAL}
             </p>
           </div>
           <div className="glass rounded-xl p-3 text-center">
@@ -431,7 +439,7 @@ export function ChartsTab({
             <p
               className={`text-xs font-bold truncate ${selectedMonthData.balance >= 0 ? "text-primary-400" : "text-expense"}`}
             >
-              {formatNumber(selectedMonthData.balance)}
+              {showNominal ? formatNumber(selectedMonthData.balance) : HIDDEN_NOMINAL}
             </p>
           </div>
         </div>
@@ -463,7 +471,9 @@ export function ChartsTab({
             ))}
           </div>
         </div>
-        {pieData.values.length > 0 ? (
+        {!showNominal ? (
+          <p className="py-10 text-center text-sm text-dark-400">Nominal disembunyikan</p>
+        ) : pieData.values.length > 0 ? (
           <div className="flex justify-center">
             <div className="w-full max-w-xs">
               <canvas ref={pieChartRef} />

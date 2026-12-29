@@ -1,9 +1,10 @@
 import { useMemo, useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { createSearchParams, useNavigate } from 'react-router-dom'
 import { ChevronRight } from 'lucide-react'
 import {
   DndContext,
   closestCenter,
+  KeyboardCode,
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
@@ -85,6 +86,12 @@ export function BudgetView({ categories, transactions, dateRange, filterMonth, o
     }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: {
+        // Enter opens the category when no drag is active.
+        start: [KeyboardCode.Space],
+        cancel: [KeyboardCode.Esc],
+        end: [KeyboardCode.Space, KeyboardCode.Enter, KeyboardCode.Tab],
+      },
     })
   )
 
@@ -238,6 +245,10 @@ export function BudgetView({ categories, transactions, dateRange, filterMonth, o
                 <SortableCategoryItem
                   key={cat.id}
                   category={cat}
+                  onSelect={() => navigate({
+                    pathname: '/transactions',
+                    search: createSearchParams({ category: cat.id, month: filterMonth }).toString(),
+                  })}
                   limit={limit}
                   spent={spent}
                   percentage={percentage}

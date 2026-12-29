@@ -6,7 +6,8 @@ import {
   TrendingUp,
   WalletCards,
 } from "lucide-react";
-import { formatCurrency, formatNumber } from "../lib/helpers";
+import { useSettings } from "../contexts/SettingsContext";
+import { formatCurrency, formatNumber, HIDDEN_CURRENCY, HIDDEN_NOMINAL } from "../lib/helpers";
 import { TransactionItem } from "./TransactionItem";
 import type { TransactionWithDetails } from "../types/database";
 
@@ -66,6 +67,7 @@ function DaySheet({
   onNavigate,
   onEditTransaction,
 }: DaySheetProps) {
+  const { showNominal } = useSettings();
   const date = parseLocalDate(dateKey);
   const dayNum = date.getDate();
   const dayName = DAY_NAMES_SHORT[date.getDay()];
@@ -143,13 +145,13 @@ function DaySheet({
             {dailyIncome > 0 && (
               <span className="inline-flex items-center gap-1 rounded-lg bg-income/10 px-2 py-1 text-xs font-semibold text-income">
                 <TrendingUp className="h-3 w-3" />
-                +{formatCurrency(dailyIncome)}
+                {showNominal ? `+${formatCurrency(dailyIncome)}` : HIDDEN_CURRENCY}
               </span>
             )}
             {dailyExpense > 0 && (
               <span className="inline-flex items-center gap-1 rounded-lg bg-expense/10 px-2 py-1 text-xs font-semibold text-expense">
                 <TrendingDown className="h-3 w-3" />
-                -{formatCurrency(dailyExpense)}
+                {showNominal ? `-${formatCurrency(dailyExpense)}` : HIDDEN_CURRENCY}
               </span>
             )}
           </div>
@@ -211,6 +213,7 @@ export function CalendarView({
   dateRange,
   onEditTransaction,
 }: CalendarViewProps) {
+  const { showNominal } = useSettings();
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
 
   // Build a map: dateKey → { income, expense }
@@ -313,13 +316,13 @@ export function CalendarView({
           <div className="glass rounded-xl p-3 text-center">
             <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
             <p className="text-sm font-bold text-income">
-              {formatNumber(summary.totalIncome)}
+              {showNominal ? formatNumber(summary.totalIncome) : HIDDEN_NOMINAL}
             </p>
           </div>
           <div className="glass rounded-xl p-3 text-center">
             <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
             <p className="text-sm font-bold text-expense">
-              {formatNumber(summary.totalExpense)}
+              {showNominal ? formatNumber(summary.totalExpense) : HIDDEN_NOMINAL}
             </p>
           </div>
           <div className="glass rounded-xl p-3 text-center">
@@ -327,7 +330,7 @@ export function CalendarView({
             <p
               className={`text-sm font-bold ${summary.balance >= 0 ? "text-primary-400" : "text-expense"}`}
             >
-              {formatNumber(summary.balance)}
+              {showNominal ? formatNumber(summary.balance) : HIDDEN_NOMINAL}
             </p>
           </div>
         </div>
@@ -420,18 +423,18 @@ export function CalendarView({
                     {/* Income amount */}
                     {data && data.income > 0 && (
                       <p className="text-[9px] font-semibold text-income leading-tight text-right truncate">
-                        +{formatCompactAmount(data.income)}
+                        {showNominal ? `+${formatCompactAmount(data.income)}` : HIDDEN_NOMINAL}
                       </p>
                     )}
 
                     {/* Expense amount */}
                     {data && data.expense > 0 && (
                       <p className="text-[9px] font-semibold text-expense leading-tight text-right truncate">
-                        -{formatCompactAmount(data.expense)}
+                        {showNominal ? `-${formatCompactAmount(data.expense)}` : HIDDEN_NOMINAL}
                       </p>
                     )}
 
-                    {hasActivity && (
+                    {showNominal && hasActivity && (
                       <div className="mt-1 flex items-center gap-1">
                         <div className="h-1.5 flex-1 rounded-full bg-dark-800 overflow-hidden flex">
                           {data.income > 0 && (

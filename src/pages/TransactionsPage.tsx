@@ -10,9 +10,10 @@ import {
 } from "lucide-react";
 import { useTransactions } from "../hooks/useTransactions";
 import { getTransactionAccountLabel } from "../lib/transactions";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { TransactionItem } from "../components/TransactionItem";
 import { EmptyState } from "../components/ui/EmptyState";
+import { NominalVisibilityButton } from "../components/ui/NominalVisibilityButton";
 import { useCategories } from "../hooks/useCategories";
 import {
   getCycleDateRange,
@@ -20,6 +21,8 @@ import {
   formatDateShort,
   formatCurrency,
   formatNumber,
+  HIDDEN_CURRENCY,
+  HIDDEN_NOMINAL,
   toDateInputValue,
 } from "../lib/helpers";
 import { useSettings } from "../contexts/SettingsContext";
@@ -114,7 +117,13 @@ function parseLocalDate(dateStr: string): Date {
 }
 
 export function TransactionsPage() {
-  const { settings, loading: settingsLoading } = useSettings();
+  const { settings, loading: settingsLoading, showNominal } = useSettings();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const categoryId = searchParams.get("category");
+  const requestedMonth = searchParams.get("month") ?? "";
+  const linkedMonth = categoryId && /^\d{4}-(0[1-9]|1[0-2])$/.test(requestedMonth)
+    ? requestedMonth
+    : null;
   const [filterType, setFilterType] = useState<FilterType>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -127,16 +136,29 @@ export function TransactionsPage() {
 
   // Initialize filterMonth once settings are loaded
   const resolvedFilterMonth = useMemo(() => {
-    if (filterMonth !== null) return filterMonth;
+    if (linkedMonth !== null) return linkedMonth;
+    if (!categoryId && filterMonth !== null) return filterMonth;
     if (settingsLoading) return null;
     return getCurrentCycleMonth(
       settings?.month_start_date || 1,
       settings?.weekend_behavior || "none",
     );
-  }, [filterMonth, settingsLoading, settings]);
+  }, [categoryId, filterMonth, linkedMonth, settingsLoading, settings]);
+
+  const changeFilterMonth = (month: string) => {
+    if (!categoryId) {
+      setFilterMonth(month);
+      return;
+    }
+
+    const params = new URLSearchParams(searchParams);
+    if (month) params.set("month", month);
+    else params.delete("month");
+    setSearchParams(params, { replace: true });
+  };
 
   const handlePrevMonth = () => {
-    const base = filterMonth ?? resolvedFilterMonth;
+    const base = resolvedFilterMonth;
     if (!base) return;
     const [year, month] = base.split("-").map(Number);
     let newMonth = month - 1;
@@ -145,11 +167,11 @@ export function TransactionsPage() {
       newMonth = 12;
       newYear -= 1;
     }
-    setFilterMonth(`${newYear}-${String(newMonth).padStart(2, "0")}`);
+    changeFilterMonth(`${newYear}-${String(newMonth).padStart(2, "0")}`);
   };
 
   const handleNextMonth = () => {
-    const base = filterMonth ?? resolvedFilterMonth;
+    const base = resolvedFilterMonth;
     if (!base) return;
     const [year, month] = base.split("-").map(Number);
     let newMonth = month + 1;
@@ -158,21 +180,21 @@ export function TransactionsPage() {
       newMonth = 1;
       newYear += 1;
     }
-    setFilterMonth(`${newYear}-${String(newMonth).padStart(2, "0")}`);
+    changeFilterMonth(`${newYear}-${String(newMonth).padStart(2, "0")}`);
   };
 
   const handlePrevYear = () => {
-    const base = filterMonth ?? resolvedFilterMonth;
+    const base = resolvedFilterMonth;
     if (!base) return;
     const [year, month] = base.split("-").map(Number);
-    setFilterMonth(`${year - 1}-${String(month).padStart(2, "0")}`);
+    changeFilterMonth(`${year - 1}-${String(month).padStart(2, "0")}`);
   };
 
   const handleNextYear = () => {
-    const base = filterMonth ?? resolvedFilterMonth;
+    const base = resolvedFilterMonth;
     if (!base) return;
     const [year, month] = base.split("-").map(Number);
-    setFilterMonth(`${year + 1}-${String(month).padStart(2, "0")}`);
+    changeFilterMonth(`${year + 1}-${String(month).padStart(2, "0")}`);
   };
 
   const currentYear = resolvedFilterMonth
@@ -191,7 +213,7 @@ export function TransactionsPage() {
     );
   }, [resolvedFilterMonth, settings]);
 
-  const { transactions, loading, error } = useTransactions(
+  const { transactions: monthData, loading, error } = useTransactions(
     dateRange
       ? {
           type: "all",
@@ -221,7 +243,7 @@ export function TransactionsPage() {
     return { start: toDateInputValue(start), end: toDateInputValue(end) };
   }, [resolvedFilterMonth, settings]);
 
-  const { transactions: yearTransactions, loading: yearLoading, error: yearError } =
+  const { transactions: yearData, loading: yearLoading, error: yearError } =
     useTransactions(
       (activeTab === "Bulanan" || activeTab === "Grafik") && yearDateRange
         ? {
@@ -231,6 +253,15 @@ export function TransactionsPage() {
           }
         : undefined,
     );
+
+  const transactions = useMemo(
+    () => categoryId ? monthData.filter((tx) => tx.category_id === categoryId) : monthData,
+    [categoryId, monthData],
+  );
+  const yearTransactions = useMemo(
+    () => categoryId ? yearData.filter((tx) => tx.category_id === categoryId) : yearData,
+    [categoryId, yearData],
+  );
 
   useCategories();
 
@@ -332,12 +363,13 @@ export function TransactionsPage() {
   }, [monthlyRows]);
 
   const todayStr = toDateInputValue(new Date());
+  const formatSummaryNumber = showNominal ? formatNumber : () => HIDDEN_NOMINAL;
+  const formatSummaryCurrency = showNominal ? formatCurrency : () => HIDDEN_CURRENCY;
 
   return (
     <div className="max-w-lg mx-auto lg:max-w-none px-4 lg:px-8 pt-6">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-5">
-        <h1 className="text-xl font-bold text-dark-100">Transaksi</h1>
+      <h1 className="sr-only">Transaksi</h1>
+      <div className="flex items-center justify-between gap-2 mb-5">
         <div className="flex items-center gap-1">
           {activeTab === "Bulanan" || activeTab === "Grafik" ? (
             /* Year-only navigator for Monthly and Grafik tab */
@@ -370,7 +402,7 @@ export function TransactionsPage() {
               <input
                 type="month"
                 value={resolvedFilterMonth || ""}
-                onChange={(e) => setFilterMonth(e.target.value)}
+                onChange={(e) => changeFilterMonth(e.target.value)}
                 onClick={(e) => {
                   try {
                     if ("showPicker" in HTMLInputElement.prototype) {
@@ -397,6 +429,7 @@ export function TransactionsPage() {
             </>
           )}
         </div>
+        <NominalVisibilityButton />
       </div>
 
       {/* Top Navigation Tabs */}
@@ -442,13 +475,13 @@ export function TransactionsPage() {
             <div className="glass rounded-xl p-3 text-center">
               <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
               <p className="text-sm font-bold text-income">
-                {formatNumber(yearlySummary.income)}
+                {formatSummaryNumber(yearlySummary.income)}
               </p>
             </div>
             <div className="glass rounded-xl p-3 text-center">
               <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
               <p className="text-sm font-bold text-expense">
-                {formatNumber(yearlySummary.expense)}
+                {formatSummaryNumber(yearlySummary.expense)}
               </p>
             </div>
             <div className="glass rounded-xl p-3 text-center">
@@ -460,7 +493,7 @@ export function TransactionsPage() {
                     : "text-expense"
                 }`}
               >
-                {formatNumber(yearlySummary.balance)}
+                {formatSummaryNumber(yearlySummary.balance)}
               </p>
             </div>
           </div>
@@ -505,16 +538,16 @@ export function TransactionsPage() {
                         <div className="text-right">
                           {summary.income > 0 && (
                             <p className="text-xs font-medium text-income">
-                              {formatCurrency(summary.income)}
+                              {formatSummaryCurrency(summary.income)}
                             </p>
                           )}
                           {summary.expense > 0 && (
                             <p className="text-[10px] text-expense">
-                              {formatCurrency(summary.expense)}
+                              {formatSummaryCurrency(summary.expense)}
                             </p>
                           )}
                           {summary.income === 0 && summary.expense === 0 && (
-                            <p className="text-xs text-dark-500">Rp 0</p>
+                            <p className="text-xs text-dark-500">{formatSummaryCurrency(0)}</p>
                           )}
                         </div>
                         <div className="text-right min-w-[80px]">
@@ -525,13 +558,12 @@ export function TransactionsPage() {
                                 : "text-expense"
                             }`}
                           >
-                            {formatCurrency(summary.balance)}
+                            {formatSummaryCurrency(summary.balance)}
                           </p>
                           {isCurrentCycle && (
                             <p className="text-[10px] text-dark-500">
-                              {summary.balance >= 0
-                                ? `+${formatCurrency(summary.balance)}`
-                                : formatCurrency(summary.balance)}
+                              {showNominal && summary.balance >= 0 ? "+" : ""}
+                              {formatSummaryCurrency(summary.balance)}
                             </p>
                           )}
                         </div>
@@ -570,18 +602,18 @@ export function TransactionsPage() {
                                 <div className="text-right min-w-[88px]">
                                   {wSummary.income > 0 && (
                                     <p className="text-xs text-income">
-                                      {formatCurrency(wSummary.income)}
+                                      {formatSummaryCurrency(wSummary.income)}
                                     </p>
                                   )}
                                   {wSummary.expense > 0 && (
                                     <p className="text-[10px] text-expense">
-                                      {formatCurrency(wSummary.expense)}
+                                      {formatSummaryCurrency(wSummary.expense)}
                                     </p>
                                   )}
                                   {wSummary.income === 0 &&
                                     wSummary.expense === 0 && (
                                       <p className="text-xs text-dark-600">
-                                        Rp 0
+                                        {formatSummaryCurrency(0)}
                                       </p>
                                     )}
                                 </div>
@@ -595,11 +627,11 @@ export function TransactionsPage() {
                                           : "text-expense"
                                     }`}
                                   >
-                                    {formatCurrency(wSummary.balance)}
+                                    {formatSummaryCurrency(wSummary.balance)}
                                   </p>
                                   {isCurrentWeek && (
                                     <p className="text-[10px] text-dark-500">
-                                      Total Rp 0
+                                      Total {formatSummaryCurrency(0)}
                                     </p>
                                   )}
                                 </div>
@@ -652,7 +684,7 @@ export function TransactionsPage() {
               >
                 <p className="text-[10px] text-dark-400 mb-1">Pemasukan</p>
                 <p className="text-sm font-bold text-income">
-                  {formatNumber(filteredSummary.totalIncome)}
+                  {formatSummaryNumber(filteredSummary.totalIncome)}
                 </p>
               </button>
               <button
@@ -672,7 +704,7 @@ export function TransactionsPage() {
               >
                 <p className="text-[10px] text-dark-400 mb-1">Pengeluaran</p>
                 <p className="text-sm font-bold text-expense">
-                  {formatNumber(filteredSummary.totalExpense)}
+                  {formatSummaryNumber(filteredSummary.totalExpense)}
                 </p>
               </button>
               <button
@@ -684,7 +716,7 @@ export function TransactionsPage() {
                 <p
                   className={`text-sm font-bold ${filteredSummary.balance >= 0 ? "text-primary-400" : "text-expense"}`}
                 >
-                  {formatNumber(filteredSummary.balance)}
+                  {formatSummaryNumber(filteredSummary.balance)}
                 </p>
               </button>
             </div>
@@ -887,14 +919,14 @@ export function TransactionsPage() {
                         <div className="flex flex-col items-end gap-1">
                           {dailyIncome > 0 && (
                             <span className="inline-flex items-center gap-1 rounded-lg bg-income/10 px-2 py-1 text-xs font-semibold text-income">
-                              <TrendingUp className="h-3 w-3" />+
-                              {formatCurrency(dailyIncome)}
+                              <TrendingUp className="h-3 w-3" />
+                              {showNominal ? "+" : ""}{formatSummaryCurrency(dailyIncome)}
                             </span>
                           )}
                           {dailyExpense > 0 && (
                             <span className="inline-flex items-center gap-1 rounded-lg bg-expense/10 px-2 py-1 text-xs font-semibold text-expense">
-                              <TrendingDown className="h-3 w-3" />-
-                              {formatCurrency(dailyExpense)}
+                              <TrendingDown className="h-3 w-3" />
+                              {showNominal ? "-" : ""}{formatSummaryCurrency(dailyExpense)}
                             </span>
                           )}
                         </div>

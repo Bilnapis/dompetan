@@ -1,5 +1,8 @@
 import type { WeekendBehavior } from '../types/database'
 
+export const HIDDEN_NOMINAL = '••••••••'
+export const HIDDEN_CURRENCY = `Rp ${HIDDEN_NOMINAL}`
+
 /**
  * Dompetan - Helper Utilities
  */

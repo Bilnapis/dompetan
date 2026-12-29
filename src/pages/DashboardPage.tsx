@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Wallet,
@@ -6,16 +6,16 @@ import {
   TrendingDown,
   LogOut,
   ArrowRight,
-  Eye,
-  EyeOff,
   UserRound,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useTransactions } from "../hooks/useTransactions";
 import { TransactionItem } from "../components/TransactionItem";
 import { EmptyState } from "../components/ui/EmptyState";
+import { NominalVisibilityButton } from "../components/ui/NominalVisibilityButton";
 import {
   formatCurrency,
+  HIDDEN_CURRENCY,
   getGreeting,
   getCurrentCycleRange,
   formatDateShort,
@@ -26,7 +26,7 @@ import type { TransactionWithDetails } from "../types/database";
 
 export function DashboardPage() {
   const { user, signOut } = useAuth();
-  const { settings, loading: settingsLoading } = useSettings();
+  const { settings, loading: settingsLoading, showNominal } = useSettings();
   const navigate = useNavigate();
 
   const monthRange = useMemo(() => {
@@ -52,20 +52,9 @@ export function DashboardPage() {
 
   const recentTransactions = transactions.slice(0, 5);
 
-  // State untuk menyembunyikan nominal
-  const [showNominal, setShowNominal] = useState(() => {
-    const saved = localStorage.getItem("showNominal");
-    return saved !== null ? JSON.parse(saved) : true;
-  });
   const [shake, setShake] = useState(false);
 
-  // Simpan state ke localStorage tiap kali berubah
-  useEffect(() => {
-    localStorage.setItem("showNominal", JSON.stringify(showNominal));
-  }, [showNominal]);
-
-  const toggleNominal = () => {
-    setShowNominal((prev: boolean) => !prev);
+  const shakeNominals = () => {
     setShake(true);
     setTimeout(() => setShake(false), 200); // durasi animasi shake
   };
@@ -121,19 +110,9 @@ export function DashboardPage() {
             <p
               className={`text-2xl font-bold ${summary.balance >= 0 ? "text-primary-400" : "text-expense"} ${shake ? "animate-shake" : ""}`}
             >
-              {showNominal ? formatCurrency(summary.balance) : "Rp ••••••••"}
+              {showNominal ? formatCurrency(summary.balance) : HIDDEN_CURRENCY}
             </p>
-            <button
-              onClick={toggleNominal}
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-dark-400 hover:text-primary-400 hover:bg-dark-800 transition-colors cursor-pointer"
-              title={showNominal ? "Sembunyikan Saldo" : "Tampilkan Saldo"}
-            >
-              {showNominal ? (
-                <Eye className="w-5 h-5" />
-              ) : (
-                <EyeOff className="w-5 h-5" />
-              )}
-            </button>
+            <NominalVisibilityButton onToggle={shakeNominals} />
           </div>
         </div>
 
@@ -151,7 +130,7 @@ export function DashboardPage() {
             >
               {showNominal
                 ? formatCurrency(summary.totalIncome)
-                : "Rp ••••••••"}
+                : HIDDEN_CURRENCY}
             </p>
           </div>
           <div className="glass rounded-lg p-4">
@@ -166,7 +145,7 @@ export function DashboardPage() {
             >
               {showNominal
                 ? formatCurrency(summary.totalExpense)
-                : "Rp ••••••••"}
+                : HIDDEN_CURRENCY}
             </p>
           </div>
         </div>

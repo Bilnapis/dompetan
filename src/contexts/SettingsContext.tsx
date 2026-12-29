@@ -6,12 +6,16 @@ import type { UserSetting, UserSettingUpdate } from '../types/database'
 interface SettingsContextType {
   settings: UserSetting | null
   loading: boolean
+  showNominal: boolean
+  toggleNominal: () => void
   updateSettings: (data: UserSettingUpdate) => Promise<{ error: string | null }>
 }
 
 const SettingsContext = createContext<SettingsContextType>({
   settings: null,
   loading: true,
+  showNominal: true,
+  toggleNominal: () => {},
   updateSettings: async () => ({ error: 'Not initialized' }),
 })
 
@@ -19,6 +23,15 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const { user, loading: authLoading } = useAuth()
   const [settings, setSettings] = useState<UserSetting | null>(null)
   const [loading, setLoading] = useState(true)
+  const [showNominal, setShowNominal] = useState(
+    () => localStorage.getItem('showNominal') !== 'false',
+  )
+
+  useEffect(() => {
+    localStorage.setItem('showNominal', JSON.stringify(showNominal))
+  }, [showNominal])
+
+  const toggleNominal = () => setShowNominal((visible) => !visible)
 
   useEffect(() => {
     async function fetchSettings() {
@@ -81,7 +94,7 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <SettingsContext.Provider value={{ settings, loading, updateSettings }}>
+    <SettingsContext.Provider value={{ settings, loading, updateSettings, showNominal, toggleNominal }}>
       {children}
     </SettingsContext.Provider>
   )

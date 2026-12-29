@@ -5,6 +5,7 @@ import { formatCurrency } from "../lib/helpers";
 
 interface SortableCategoryItemProps {
   category: Category;
+  onSelect: () => void;
   limit: number;
   spent: number;
   percentage: number;
@@ -15,6 +16,7 @@ interface SortableCategoryItemProps {
 
 export function SortableCategoryItem({
   category,
+  onSelect,
   limit,
   spent,
   percentage,
@@ -49,6 +51,11 @@ export function SortableCategoryItem({
       }`}
       {...attributes}
       {...listeners}
+      onClick={onSelect}
+      onKeyDown={(event) => {
+        listeners?.onKeyDown?.(event);
+        if (event.key === "Enter" && !isDragging && !event.repeat) onSelect();
+      }}
     >
       {/* Content */}
       <div className="flex-1 flex gap-3 items-start">
